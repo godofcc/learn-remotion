@@ -17,7 +17,7 @@ export const MainTitle: React.FC = () => {
   });
 
   // 缩放动画 (从1.2倍缩放到1.0)
-  const scale = spring({
+  const scaleSpring = spring({
     frame,
     fps,
     config: {
@@ -26,6 +26,9 @@ export const MainTitle: React.FC = () => {
       mass: 1,
     },
   });
+
+  // 将spring的0→1映射到1.2→1.0
+  const scale = 1.2 - scaleSpring * 0.2;
 
   return (
     <AbsoluteFill
