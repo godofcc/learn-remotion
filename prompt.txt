@@ -1,0 +1,5 @@
+在 YouTubeIntro.tsx 中：
+- 用 staticFile("base/logo.svg") 載入 Logo
+- 改用 <Img> 元件顯示（不要用 <img>）
+- Logo 放中央，尺寸 320x320
+- 先不做動畫，單純放著就好
