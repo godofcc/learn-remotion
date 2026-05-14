@@ -198,7 +198,7 @@ export const WaterfallChart: React.FC = () => {
             ? yPos(item.displayValue)
             : yPos(item.base + item.displayValue);
 
-        const x = CHART-LEFT + 40 + BAR-GAP + index * (BAR-WIDTH + BAR-GAP);
+        const x = CHART_LEFT + 40 + BAR_GAP + index * (BAR_WIDTH + BAR_GAP);
 
         const labelOpacity = interpolate(barProgress, [0.4, 0.8], [0, 1], {
           extrapolateLeft: "clamp",
