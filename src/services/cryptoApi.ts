@@ -1,14 +1,34 @@
-import type { CoinData, CryptoApiResponse } from "../types/crypto";
+// CoinGecko API wrapper
+// Documentation: https://www.coingecko.com/en/api/documentation
 
 const COINGECKO_API = "https://api.coingecko.com/api/v3";
+
+export type CoinMarketData = {
+  id: string;
+  symbol: string;
+  name: string;
+  current_price: number;
+  price_change_percentage_24h: number;
+  market_cap: number;
+  last_updated: string;
+};
 
 export async function fetchCryptoPrices(
   symbols: string[],
   abortSignal?: AbortSignal
-): Promise<CoinData[]> {
+): Promise<CoinMarketData[]> {
   try {
     const symbolsStr = symbols.join(",");
-    const url = `${COINGECKO_API}/coins/markets?vs_currency=usd&ids=${symbolsStr}&order=market_cap_desc&per_page=10&page=1&sparkline=false&price_change_percentage=24h`;
+    const params = new URLSearchParams({
+      vs_currency: "usd",
+      ids: symbolsStr,
+      order: "market_cap_desc",
+      per_page: "10",
+      page: "1",
+    });
+    const url = `${COINGECKO_API}/coins/markets?${params.toString()}`;
+
+    console.log("Fetching crypto prices from:", url);
 
     const response = await fetch(url, {
       signal: abortSignal,
@@ -18,19 +38,21 @@ export async function fetchCryptoPrices(
     });
 
     if (!response.ok) {
-      throw new Error(`API request failed: ${response.status}`);
+      console.error("API request failed:", response.status, response.statusText);
+      return [];
     }
 
-    const data: CoinData[] = await response.json();
+    const data = await response.json();
+    console.log("API response data:", JSON.stringify(data, null, 2));
 
-    return data;
+    return Array.isArray(data) ? data : [];
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") {
       console.log("API request was aborted");
-      throw error;
+      return [];
     }
     console.error("Error fetching crypto prices:", error);
-    throw error;
+    return [];
   }
 }
 

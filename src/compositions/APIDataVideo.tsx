@@ -19,17 +19,26 @@ type CoinCardProps = {
 };
 
 const CoinCard: React.FC<CoinCardProps> = ({ coin, index, progress }) => {
+  if (!coin || typeof coin !== "object") {
+    console.error("Invalid coin data:", coin);
+    return null;
+  }
+
+  const currentPrice = typeof coin.current_price === "number" ? coin.current_price : 0;
+  const priceChange = typeof coin.price_change_percentage_24h === "number" ? coin.price_change_percentage_24h : 0;
+  const coinName = typeof coin.name === "string" ? coin.name : "Unknown";
+  const coinSymbol = typeof coin.symbol === "string" ? coin.symbol : "???";
+
   const priceInterpolated = interpolate(
     progress,
     [0, 1],
-    [coin.current_price * 0.9, coin.current_price],
+    [currentPrice * 0.9, currentPrice],
     {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
     }
   );
 
-  const priceChange = coin.price_change_percentage_24h;
   const isPositive = priceChange >= 0;
 
   return (
@@ -58,7 +67,7 @@ const CoinCard: React.FC<CoinCardProps> = ({ coin, index, progress }) => {
           flexShrink: 0,
         }}
       >
-        {coin.name}
+        {coinName}
       </div>
 
       <div
@@ -107,7 +116,7 @@ const CoinCard: React.FC<CoinCardProps> = ({ coin, index, progress }) => {
           flexShrink: 0,
         }}
       >
-        {coin.symbol.toUpperCase()}
+        {coinSymbol.toUpperCase()}
       </div>
     </div>
   );
@@ -115,7 +124,7 @@ const CoinCard: React.FC<CoinCardProps> = ({ coin, index, progress }) => {
 
 export const APIDataVideo: React.FC<{
   cryptoData: CoinData[];
-}> = ({ cryptoData }) => {
+}> = ({ cryptoData = [] }) => {
   const frame = useCurrentFrame();
 
   const introOpacity = interpolate(frame, [0, INTRO], [0, 1], {
@@ -128,7 +137,8 @@ export const APIDataVideo: React.FC<{
     extrapolateLeft: "clamp",
   });
 
-  const numCoins = cryptoData.length;
+  const safeCryptoData = Array.isArray(cryptoData) ? cryptoData : [];
+  const numCoins = Math.max(safeCryptoData.length, 1);
   const totalCoinTime = DEMO_DURATION_FRAMES - INTRO - OUTRO;
   const framesPerCoin = Math.floor(totalCoinTime / numCoins);
 
@@ -164,27 +174,43 @@ export const APIDataVideo: React.FC<{
         </div>
       </div>
 
-      {cryptoData.map((coin, index) => {
-        const coinStartTime = INTRO + index * framesPerCoin;
-        const coinProgress = interpolate(
-          frame,
-          [coinStartTime, coinStartTime + framesPerCoin - INTRO_TIME],
-          [0, 1],
-          {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }
-        );
+      {safeCryptoData.length === 0 ? (
+        <div
+          style={{
+            position: "absolute",
+            top: 300,
+            left: 0,
+            right: 0,
+            textAlign: "center",
+            fontSize: 32,
+            color: "#94a3b8",
+          }}
+        >
+          暂无数据或 API 请求失败
+        </div>
+      ) : (
+        safeCryptoData.map((coin, index) => {
+          const coinStartTime = INTRO + index * framesPerCoin;
+          const coinProgress = interpolate(
+            frame,
+            [coinStartTime, coinStartTime + framesPerCoin - INTRO_TIME],
+            [0, 1],
+            {
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
+            }
+          );
 
-        return (
-          <CoinCard
-            key={coin.id}
-            coin={coin}
-            index={index}
-            progress={coinProgress}
-          />
-        );
-      })}
+          return (
+            <CoinCard
+              key={coin.id || `coin-${index}`}
+              coin={coin}
+              index={index}
+              progress={coinProgress}
+            />
+          );
+        })
+      )}
 
       <div
         style={{

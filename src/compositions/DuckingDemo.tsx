@@ -250,7 +250,7 @@ export const DuckingDemo: React.FC = () => {
     <AbsoluteFill style={{ backgroundColor: "#0f172a" }}>
       <Audio
         src={staticFile("audio/bgm.wav")}
-        volume={buildDuckingVolume(VOICE_WINDOWS)}
+        volume={(frame) => buildDuckingVolume(VOICE_WINDOWS)(frame)}
       />
 
       <Sequence from={VOICE_START} durationInFrames={VOICE_END - VOICE_START}>

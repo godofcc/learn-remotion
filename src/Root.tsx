@@ -1,6 +1,5 @@
 import "./index.css";
 import { Composition, staticFile } from "remotion";
-import { CalculateMetadataFunction } from "remotion";
 import { HelloWorld, myCompSchema } from "./HelloWorld";
 import { Logo, myCompSchema2 } from "./HelloWorld/Logo";
 import { WhyRemotion } from "./WhyRemotion";
@@ -15,8 +14,7 @@ import { DuckingDemo } from "./compositions/DuckingDemo";
 import { BarChartRace } from "./compositions/BarChartRace";
 import { APIDataVideo } from "./compositions/APIDataVideo";
 import { getTopCryptos, fetchCryptoPrices } from "./services/cryptoApi";
-import { z } from "@remotion/zod-types";
-import type { CoinData } from "./types/crypto";
+import { z } from "zod";
 
 // Each <Composition> is an entry in the sidebar!
 
@@ -182,7 +180,7 @@ export const RemotionRoot: React.FC = () => {
             })
           ),
         })}
-        calculateMetadata={async ({ props, abortSignal }) => {
+        calculateMetadata={async ({ abortSignal }) => {
           try {
             const cryptoData = await fetchCryptoPrices(
               getTopCryptos(5),
